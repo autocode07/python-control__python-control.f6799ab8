@@ -34,7 +34,7 @@ __all__ = ['NonlinearIOSystem', 'InterconnectedSystem', 'nlsys',
            'find_operating_point']
 
 
-class NonlinearIOSystem(InputOutputSystem):
+class NonlinearIOSystem():
     """Nonlinear input/output system model.
 
     Creates an `InputOutputSystem` for a nonlinear system
