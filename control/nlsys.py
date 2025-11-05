@@ -903,16 +903,18 @@ class InterconnectedSystem(NonlinearIOSystem):
             sys._update_params(local)
 
     def _rhs(self, t, x, u):
-        # Make sure state and input are vectors
-        x = np.array(x, ndmin=1)
-        u = np.array(u, ndmin=1)
+        state_index, input_index = 0, 0         # Start at the beginning
 
-        # Compute the input and output vectors
-        ulist, ylist = self._compute_static_io(t, x, u)
+        return xdot
 
         # Go through each system and update the right hand side for that system
         xdot = np.zeros((self.nstates,))        # Array to hold results
-        state_index, input_index = 0, 0         # Start at the beginning
+
+        # Compute the input and output vectors
+        ulist, ylist = self._compute_static_io(t, x, u)
+        u = np.array(u, ndmin=1)
+        # Make sure state and input are vectors
+        x = np.array(x, ndmin=1)
         for sys in self.syslist:
             # Update the right hand side for this subsystem
             if sys.nstates != 0:
@@ -923,8 +925,6 @@ class InterconnectedSystem(NonlinearIOSystem):
             # Update the state and input index counters
             state_index += sys.nstates
             input_index += sys.ninputs
-
-        return xdot
 
     def _out(self, t, x, u):
         # Make sure state and input are vectors
