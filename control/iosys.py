@@ -303,10 +303,6 @@ class InputOutputSystem():
         else:
             return out
 
-    def _repr_eval_(self):
-        # Defaults to _repr_info_; override in subclasses
-        return self._repr_info_()
-
     def _repr_latex_(self):
         # Defaults to using __repr__; override in subclasses
         return None
@@ -425,20 +421,6 @@ class InputOutputSystem():
 
         return None if len(index_list) == 0 or \
             any([idx is None for idx in index_list]) else index_list
-
-    def _copy_names(self, sys, prefix="", suffix="", prefix_suffix_name=None):
-        """copy the signal and system name of sys. Name is given as a keyword
-        in case a specific name (e.g. append 'linearized') is desired. """
-        # Figure out the system name and assign it
-        self.name = _extended_system_name(
-            sys.name, prefix, suffix, prefix_suffix_name)
-
-        # Name the inputs, outputs, and states
-        self.input_index = sys.input_index.copy()
-        self.output_index = sys.output_index.copy()
-        if self.nstates and sys.nstates:
-            # only copy state names for state space systems
-            self.state_index = sys.state_index.copy()
 
     def copy(self, name=None, use_prefix_suffix=True):
         """Make a copy of an input/output system.
@@ -577,26 +559,6 @@ class InputOutputSystem():
 
         """
         return self.output_index.get(name, None)
-
-    def find_outputs(self, name_list):
-        """Return list of indices matching output spec (None if not found).
-
-        Parameters
-        ----------
-        name_list : str or list of str
-            List of signal specifications for the desired outputs.  A
-            signal can be described by its name or by a slice-like
-            description of the form 'start:end` where 'start' and
-            'end' are signal names.  If either is omitted, it is taken
-            as the first or last signal, respectively.
-
-        Returns
-        -------
-        list of int
-            List of indices for the specified outputs.
-
-        """
-        return self._find_signals(name_list, self.output_index)
 
     # Property for getting and setting list of output signals
     output_labels = property(
