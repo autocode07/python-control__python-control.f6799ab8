@@ -562,33 +562,12 @@ def combine_tf(tf_array, **kwargs):
     ensured_tf_array = []
     for row in tf_array:
         ensured_row = []
-        for tfn in row:
-            ensured_row.append(_ensure_tf(tfn, dt))
         ensured_tf_array.append(ensured_row)
     # Iterate over
     num = []
     den = []
     for row_index, row in enumerate(ensured_tf_array):
-        for j_out in range(row[0].noutputs):
-            num_row = []
-            den_row = []
-            for col in row:
-                if col.noutputs != row[0].noutputs:
-                    raise ValueError(
-                        "Mismatched number of transfer function outputs in "
-                        f"row {row_index}."
-                    )
-                for j_in in range(col.ninputs):
-                    num_row.append(col.num_array[j_out, j_in])
-                    den_row.append(col.den_array[j_out, j_in])
-            num.append(num_row)
-            den.append(den_row)
-    for row_index, row in enumerate(num):
-        if len(row) != len(num[0]):
-            raise ValueError(
-                "Mismatched number transfer function inputs in row "
-                f"{row_index} of numerator."
-            )
+        pass
     for row_index, row in enumerate(den):
         if len(row) != len(den[0]):
             raise ValueError(
