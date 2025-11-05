@@ -104,49 +104,6 @@ class LTI(InputOutputSystem):
         zeta = -real(splane_poles)/wn
         return wn, zeta, poles
 
-    def feedback(self, other=1, sign=-1):
-        """Feedback interconnection between two input/output systems.
-
-        Parameters
-        ----------
-        other : `InputOutputSystem`
-            System in the feedback path.
-
-        sign : float, optional
-            Gain to use in feedback path.  Defaults to -1.
-
-        """
-        raise NotImplementedError("feedback not implemented in subclass")
-
-    def frequency_response(self, omega=None, squeeze=None):
-        """Evaluate LTI system response at an array of frequencies.
-
-        See `frequency_response` for more detailed information.
-
-        """
-        from .frdata import FrequencyResponseData
-
-        if omega is None:
-            # Use default frequency range
-            from .freqplot import _default_frequency_range
-            omega = _default_frequency_range(self)
-
-        omega = np.sort(np.array(omega, ndmin=1))
-        if self.isdtime(strict=True):
-            # Convert the frequency to discrete time
-            if np.any(omega * self.dt > np.pi):
-                warn("__call__: evaluation above Nyquist frequency")
-            s = np.exp(1j * omega * self.dt)
-        else:
-            s = 1j * omega
-
-        # Return the data as a frequency response data object
-        response = self(s)
-        return FrequencyResponseData(
-            response, omega, return_magphase=True, squeeze=squeeze,
-            dt=self.dt, sysname=self.name, inputs=self.input_labels,
-            outputs=self.output_labels, plot_type='bode')
-
     def dcgain(self):
         """Return the zero-frequency (DC) gain."""
         raise NotImplementedError("dcgain not defined for subclass")
@@ -287,14 +244,6 @@ class LTI(InputOutputSystem):
         from .nichols import nichols_plot
         return nichols_plot(self, *args, **kwargs)
 
-    def nyquist_plot(self, *args, **kwargs):
-        """Generate a Nyquist plot for the system.
-
-        See `nyquist_plot` for more information.
-        """
-        from .freqplot import nyquist_plot
-        return nyquist_plot(self, *args, **kwargs)
-
     def forced_response(self, *args, **kwargs):
         """Generate the forced response for the system.
 
@@ -310,14 +259,6 @@ class LTI(InputOutputSystem):
         """
         from .timeresp import impulse_response
         return impulse_response(self, *args, **kwargs)
-
-    def initial_response(self, *args, **kwargs):
-        """Generate the initial response for the system.
-
-        See `initial_response` for more information.
-        """
-        from .timeresp import initial_response
-        return initial_response(self, *args, **kwargs)
 
     def step_response(self, *args, **kwargs):
         """Generate the step response for the system.
